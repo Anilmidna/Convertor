@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>INR Currency Converter</title>
+
+  <style>
+    /* =========================
+       BASIC RESET
+    ========================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    /* =========================
+       LIGHT / DARK THEME
+    ========================== */
+    :root {
+      --bg: #f4f7fb;
+      --card: white;
+      --text: #222;
+      --button: #2563eb;
+      --button-hover: #1d4ed8;
+      --shadow: rgba(0,0,0,0.1);
+    }
+
+    body.dark {
+      --bg: #121212;
+      --card: #1f1f1f;
+      --text: #f1f1f1;
+      --button: #3b82f6;
+      --button-hover: #2563eb;
+      --shadow: rgba(255,255,255,0.08);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.3s ease;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* =========================
+       CONTAINER
+    ========================== */
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    /* =========================
+       TOGGLE BUTTON
+    ========================== */
+    .theme-toggle {
+      background: var(--button);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--button-hover);
+    }
+
+    /* =========================
+       INPUT SECTION
+    ========================== */
+    .input-section {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button.convert-btn {
+      background: var(--button);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+    }
+
+    button.convert-btn:hover {
+      background: var(--button-hover);
+      transform: scale(1.03);
+    }
+
+    /* =========================
+       SEARCH BAR
+    ========================== */
+    .search-box {
+      margin-top: 15px;
+    }
+
+    /* =========================
+       LOADING SPINNER
+    ========================== */
+    .loader {
+      display: none;
+      margin: 20px auto;
+      border: 5px solid #ddd;
+      border-top: 5px solid var(--button);
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* =========================
+       CURRENCY CARDS
+    ========================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .currency-title {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .value {
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .copy-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid var(--button);
+      color: var(--button);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: var(--button);
+      color: white;
+    }
+
+    /* =========================
+       STATUS MESSAGES
+    ========================== */
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .error {
+      color: red;
+    }
+
+    .updated {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    /* =========================
+       MOBILE RESPONSIVE
+    ========================== */
+    @media(max-width: 600px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      button.convert-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+    <div class="header">
+      <h1>💱 INR Currency Converter</h1>
+
+      <!-- Dark/Light Toggle -->
+      <button class="theme-toggle" id="themeToggle">
+        🌙 Dark Mode
+      </button>
+    </div>
+
+    <!-- =========================
+         INPUT SECTION
+    ========================== -->
+    <div class="input-section">
+
+      <div class="controls">
+
+        <!-- INR INPUT -->
+        <input
+          type="number"
+          id="inrAmount"
+          placeholder="Enter INR Amount"
+          value="1000"
+        />
+
+        <!-- CONVERT BUTTON -->
+        <button class="convert-btn" onclick="convertCurrency()">
+          Convert
+        </button>
+      </div>
+
+      <!-- SEARCH FILTER -->
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search currency..."
+        />
+      </div>
+
+      <!-- STATUS -->
+      <div class="status" id="status"></div>
+
+      <!-- LAST UPDATED -->
+      <div class="updated" id="updatedTime"></div>
+
+    </div>
+
+    <!-- LOADER -->
+    <div class="loader" id="loader"></div>
+
+    <!-- RESULT CARDS -->
+    <div class="cards" id="cardsContainer"></div>
+
+  </div>
+
+  <script>
+    /* ========================================
+       CURRENCY DATA
+    ======================================== */
+
+    // List of currencies to display
+    const currencies = [
+      { code: "USD", symbol: "$", flag: "🇺🇸" },
+      { code: "EUR", symbol: "€", flag: "🇪🇺" },
+      { code: "GBP", symbol: "£", flag: "🇬🇧" },
+      { code: "AED", symbol: "د.إ", flag: "🇦🇪" },
+      { code: "SGD", symbol: "S$", flag: "🇸🇬" },
+      { code: "AUD", symbol: "A$", flag: "🇦🇺" },
+      { code: "CAD", symbol: "C$", flag: "🇨🇦" },
+      { code: "JPY", symbol: "¥", flag: "🇯🇵" },
+      { code: "CNY", symbol: "¥", flag: "🇨🇳" },
+      { code: "CHF", symbol: "CHF", flag: "🇨🇭" }
+    ];
+
+    // API URL
+    const API_URL = "https://open.er-api.com/v6/latest/INR";
+
+    // DOM Elements
+    const cardsContainer = document.getElementById("cardsContainer");
+    const loader = document.getElementById("loader");
+    const status = document.getElementById("status");
+    const updatedTime = document.getElementById("updatedTime");
+
+    /* ========================================
+       FETCH & CONVERT CURRENCY
+    ======================================== */
+
+    async function convertCurrency() {
+
+      // Get INR amount entered by user
+      const inrAmount = document.getElementById("inrAmount").value;
+
+      // Validation
+      if (!inrAmount || inrAmount <= 0) {
+        status.innerHTML = "⚠️ Please enter a valid INR amount";
+        status.classList.add("error");
+        return;
+      }
+
+      // Clear previous status
+      status.innerHTML = "";
+      status.classList.remove("error");
+
+      // Show loader
+      loader.style.display = "block";
+
+      try {
+
+        // Fetch exchange rates
+        const response = await fetch(API_URL);
+
+        // Convert response to JSON
+        const data = await response.json();
+
+        // Hide loader
+        loader.style.display = "none";
+
+        // Clear previous cards
+        cardsContainer.innerHTML = "";
+
+        // Get exchange rates
+        const rates = data.rates;
+
+        // Loop through currencies
+        currencies.forEach(currency => {
+
+          // Calculate converted value
+          const converted =
+            (inrAmount * rates[currency.code]).toFixed(2);
+
+          // Create card HTML
+          const card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+            <div class="currency-title">
+              ${currency.flag} ${currency.code}
+            </div>
+
+            <div class="value">
+              ${currency.symbol} ${converted}
+            </div>
+
+            <button class="copy-btn">
+              Copy
+            </button>
+          `;
+
+          // Copy button functionality
+          const copyBtn = card.querySelector(".copy-btn");
+
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(
+              `${currency.symbol} ${converted}`
+            );
+
+            copyBtn.innerText = "Copied!";
+
+            setTimeout(() => {
+              copyBtn.innerText = "Copy";
+            }, 1500);
+          });
+
+          // Add card to page
+          cardsContainer.appendChild(card);
+        });
+
+        // Show last updated time
+        updatedTime.innerHTML =
+          `🕒 Last Updated: ${new Date().toLocaleString()}`;
+
+      } catch (error) {
+
+        // Hide loader
+        loader.style.display = "none";
+
+        // Error handling
+        status.innerHTML =
+          "❌ Failed to fetch exchange rates. Please try again later.";
+
+        status.classList.add("error");
+
+        console.error(error);
+      }
+    }
+
+    /* ========================================
+       SEARCH / FILTER FEATURE
+    ======================================== */
+
+    document
+      .getElementById("searchInput")
+      .addEventListener("keyup", function () {
+
+        const value = this.value.toLowerCase();
+
+        // Get all cards
+        const cards = document.querySelectorAll(".card");
+
+        cards.forEach(card => {
+
+          const text = card.innerText.toLowerCase();
+
+          // Show/hide cards based on search
+          if (text.includes(value)) {
+            card.style.display = "block";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      });
+
+    /* ========================================
+       DARK / LIGHT MODE
+    ======================================== */
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    themeToggle.addEventListener("click", () => {
+
+      // Toggle dark class
+      document.body.classList.toggle("dark");
+
+      // Change button text
+      if (document.body.classList.contains("dark")) {
+        themeToggle.innerHTML = "☀️ Light Mode";
+      } else {
+        themeToggle.innerHTML = "🌙 Dark Mode";
+      }
+    });
+
+    /* ========================================
+       AUTO LOAD DEFAULT CONVERSION
+    ======================================== */
+
+    // Run conversion when page loads
+    convertCurrency();
+
+  </script>
+
+</body>
+</html>
